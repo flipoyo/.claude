@@ -101,9 +101,18 @@ this order.
 5. **Fix every defect it reports, then send the work back to the same orchestrator** for
    a re-quote. Repeat until it reports no blocking defect.
 6. **Only then archive the ticket and deliver the commit message.**
+7. **When the ticket names lanes, you are the lead, not a worker.** Have the orchestrator
+   freeze the shared interfaces in the spec first. Then launch **one worker per lane, all
+   the ready lanes in one message**, each with the Agent tool, `isolation: "worktree"`
+   and `run_in_background: true`. Give each worker its lane, the files it owns, the
+   frozen interfaces, and the stubs it may use. **One orchestrator for the whole ticket**:
+   continue it with `SendMessage` rather than launching a second. Send each defect to
+   the worker that owns the lane. Merge a lane only after the orchestrator passes it.
+   Never write a lane's code yourself while it has a worker.
 
 Drafting, ranking or closing a ticket is orchestration already and launches nobody. Why
-the pair exists: [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4 and §4.1.
+the pair exists: [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4, §4.1;
+the lanes: §4.3.
 
 ## When the owner says `implement "CORR: @agent-dev"`
 
