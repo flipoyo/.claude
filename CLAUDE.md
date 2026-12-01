@@ -49,7 +49,7 @@ adminSys administers Linux-like servers with one rule: what depends on the distr
 lives in `os/<family>/`, nothing else may know which one runs. In the DigitalTwin
 infrastructure it installs the hardware level of the GATEs, the servers that host TWINs
 (Operating Spaces with an atCGS gate); keys and identities belong to sshKeyGen and atCGS.
-Its command line is `bin/sys` today; the class-based package with the `as` command line is
+Its command line is `bin/sys` today; the class-based package with the `asys` command line is
 a proposal (ticket `AsPackage`), not a rule. Admin-facing overview:
 [README.md](../../../README.md).
 
