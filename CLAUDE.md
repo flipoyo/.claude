@@ -18,7 +18,7 @@ is the way in. It was seeded from ComplexGitSync's on 2026-12-01, through HTAS's
 adapted.
 
 **What you will find.** What the project is, the developer install, the layout of the two
-levels, what to do when the owner says `implement <ticket>`, the eight checklist steps,
+levels, what to do when the owner says `implement <ticket>` or `update agent`, the eight checklist steps,
 and the few rules that have no other home.
 
 **Who it is for.** Anyone changing scripts or docs in this repo. Server admins go through
@@ -32,6 +32,7 @@ the steps below, and read the fill-in a step points to.
 graph TD
     CLAUDE["CLAUDE.md<br/>YOU ARE HERE"] -->|"load in full, every session"| DIGEST["digest.md"]
     CLAUDE -->|"'implement X': ask, work,<br/>launch the orchestrator"| PAIR["worker + orchestrator"]
+    CLAUDE -->|"'update agent': pull what moved,<br/>re-derive the local level"| DIST
     CLAUDE -->|"the eight steps"| DEV["as-dev.md<br/>(.dev)"]
     DEV --> VER["Versioning.md"]
     CLAUDE -->|"tickets"| TK["DevTickets/README.md"]
@@ -113,6 +114,36 @@ this order.
 Drafting, ranking or closing a ticket is orchestration already and launches nobody. Why
 the pair exists: [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4, §4.1;
 the lanes: §4.3.
+
+## When the owner says `update agent`
+
+A shared pattern in `.agent/.distant/` has moved and this project's own level must follow
+it. The request is the permission. Do these in order; the reason for each is
+[SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7.
+
+1. **Find what moved.** `pixi run cgitsync fetch`, then `pixi run cgitsync status`: name
+   each `private/distant` mount under `.agent/.distant/` that is behind. None behind
+   and the last check clean: say so and stop. A mount already moved since the local
+   level was last written counts too: compare its log with the dates of the local
+   repositories' last commits.
+2. **Bring them up**, only those: `git -C <mount> pull --ff-only`. Never edit, merge into
+   or push a shared mount; one that cannot fast-forward is reported and left alone.
+   **`ComplexGitSync/` is never fast-forwarded here**, although `cgitsync status` lists it
+   as `private/distant`: it is the tool, not an agentic mount, and moves only by the
+   owner's decision.
+3. **Read the diff**, old commit to new, file by file. Only what moved is work.
+4. **Re-derive the local level** from it: each fill-in whose `*Fills in:*` line names a
+   changed pattern, every line of [digest.md](../.localSpec/digest.md) citing it, the
+   owner-command orders in this file, and
+   [AgenticManifest.md](../.localSpec/AgenticManifest.md) if a shared spec file was
+   added or removed.
+5. **Ask with `AskUserQuestion`** every choice the new pattern leaves to the project,
+   before writing it.
+6. **Check**: every link of the touched specs resolves, `pixi run cgitsync status` shows
+   `errors=0`. A local file that contradicts a pattern is a failure.
+7. **Report**: per mount, its commits in one line each; per local file, what changed and
+   why; the questions and answers; one commit message for the local repositories.
+   **No version bump, no commit, no push** unless the owner asks.
 
 ## When the owner says `implement "CORR: @agent-dev"`
 
