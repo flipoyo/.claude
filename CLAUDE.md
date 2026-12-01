@@ -8,7 +8,7 @@
 
 **What this document is.** The map for anyone, human or agent, doing development work in
 sshKeyGen: what to load first, where each kind of rule lives, the orders for
-`implement <ticket>`, and the titles of the steps that finish a change. It holds no
+`implement <ticket>` and `update agent`, and the titles of the steps that finish a change. It holds no
 command and no rule stated elsewhere.
 
 **Why it exists.** sshKeyGen became a ComplexGitSync Operating Space on 2026-12-01
@@ -25,6 +25,7 @@ graph TD
     CLAUDE -->|"'implement X': ask, work,<br/>launch the orchestrator"| PAIR["worker + orchestrator<br/>(gated by cgitsync commit)"]
     CLAUDE -->|"the steps"| DEV["sshKeyGen-dev.md (.dev)"]
     DEV --> VER["Versioning.md"]
+    CLAUDE -->|"'update agent': pull the shared mounts,<br/>re-derive the local level"| UPD["SpecTree §7"]
     CLAUDE -->|"tickets"| TK["DevTickets/README.md"]
     CLAUDE -->|"architecture, security"| SPEC["AdditionalSpecs.md"]
 
@@ -93,6 +94,36 @@ These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4
    refuses a ticket archived without its orchestrator's record.
 
 Drafting, ranking or closing a ticket is orchestration already and launches nobody.
+
+## When the owner says `update agent`
+
+These are orders ([SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7). Do them in this
+order, from the tree's root.
+
+1. **Find what moved.** `pixi run cgitsync status --json`: the repositories whose `scope`
+   is `private/distant` **and** whose path is under `.agent/.distant/`, with a `sync`
+   that says `behind`. Name them. None: say so and stop. (`ComplexGitSync`, the tool, is
+   private/distant too but is no spec mount: it moves with `pixi update -e cgs
+   complexgitsync`, never here.)
+2. **Note where each stands** (`git -C <mount> rev-parse HEAD`), then **bring them up**
+   with `pixi run cgitsync pull`, which fast-forwards only. Never edit, merge into or push
+   a mount under `.agent/.distant/`. One that cannot fast-forward: report it, leave it.
+3. **Read what changed**: `git -C <mount> log --oneline <old>..HEAD` and
+   `git -C <mount> diff <old>..HEAD`, file by file.
+4. **Re-derive the local level** for each changed pattern, following
+   [AgenticManifest.md](../.localSpec/AgenticManifest.md): the fill-ins whose `*Fills in:*`
+   line names it (`.dev/sshKeyGen-dev.md`, `.dev/Versioning.md`,
+   `.dev/DevTickets/README.md`, `.localSpec/AGENT.md`, `.localSpec/AgenticManifest.md`,
+   this file); every line of [digest.md](../.localSpec/digest.md) citing it; the orders in
+   this file; the manifest's spec-file table.
+5. **Ask the owner, with `AskUserQuestion`, every choice** the new pattern leaves to the
+   project, before writing it. Never invent one.
+6. **Check**: every link in the files you changed resolves, every digest citation exists,
+   `pixi run lint`, `pixi run test`, `pixi run cgitsync status` with `errors=0`.
+7. **Report**: per mount, the commits it moved by; per local file, what changed and which
+   pattern change caused it; the decisions asked. Deliver one commit message
+   (`sshKeyGen-<version>`) for `.dev`, `.localSpec` and `.claude`. No bump, no commit and no
+   push unless the owner asks.
 
 ## Before committing — the steps
 
