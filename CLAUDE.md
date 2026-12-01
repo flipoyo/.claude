@@ -58,23 +58,37 @@ and `TUTOS/`.
 
 ## When the owner says `implement <ticket>`
 
-These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.1). Do them
-in this order.
+These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.1 and
+§4.3). Do them in this order. You are the **lead**: the session the owner talks to.
 
-1. **`implement <ticket>` is the explicit request for a subagent.** Launching the
-   orchestrator needs no further permission.
+1. **`implement <ticket>` is the explicit request for subagents**: the orchestrator, and
+   one worker per lane when the ticket has lanes. Launching them needs no further
+   permission.
 2. **Read the ticket, then ask every open *Decisions for the owner* with
    `AskUserQuestion` before the first edit.** A recommendation is never the answer.
-3. **Implement as the worker**: code, tests, docs, tutorials. **Never** run
-   `bump-version`, write a self-history record, or score your own work.
-4. **Launch the orchestrator with the Agent tool, in the foreground.** Give it the ticket's
-   name, every repository the diff touches, and the owner's answers. Tell it to quote the
-   work against [sshKeyGen-dev.md](../.dev/sshKeyGen-dev.md) and AdditionalSpecs §4–§5,
-   choose the level, run `pixi run bump-version`, write the CHANGELOG entry and the record
-   (`pixi run cgitsync self-history add --ticket <Name>`), and propose **one** commit
-   message for every repository touched.
-5. **Fix every defect it reports, then send the work back to the same orchestrator.**
-   Repeat until it reports no blocking defect.
+3. **Freeze, then split.**
+   - **A ticket with lanes** (it lists them, with the files each owns): launch the
+     orchestrator first (Agent tool) to freeze the shared interfaces in AdditionalSpecs.
+     Then launch **every ready lane at once**, in one message: one Agent call per lane,
+     `isolation: "worktree"`, each given its lane's row, the files it owns, the frozen
+     interfaces and the owner's answers. A lane that waits for another's code starts
+     anyway, on the frozen interface with a stub. Do not write a lane's code yourself
+     while it has a worker.
+   - **A ticket with no lanes**: implement it yourself, as the only worker.
+   - Either way, no worker ever runs `bump-version`, writes a self-history record,
+     scores its own work, or touches the version files, the CHANGELOG's version heading
+     or the ticket.
+4. **Launch the orchestrator with the Agent tool, and wait for its report.** Give it the
+   ticket's name, every repository and lane the diff touches, and the owner's answers. Tell
+   it to quote each lane on its own and then the merged whole against
+   [sshKeyGen-dev.md](../.dev/sshKeyGen-dev.md) and AdditionalSpecs §4–§5; to choose the
+   level and run `pixi run bump-version` once, for the whole; to write the CHANGELOG entry
+   and one record per lane (`pixi run cgitsync self-history add --ticket <Name>`); and to
+   propose **one** commit message for every repository touched.
+5. **Send each defect to the worker that owns it** (SendMessage to that lane's agent, or
+   fix it yourself when you are the only worker), then send the work back to **the same
+   orchestrator**. Repeat until it reports no blocking defect. Merge a lane's worktree
+   into `HT-BETA` only once the orchestrator has passed it.
 6. **Only then archive the ticket and deliver the commit message.** `cgitsync commit`
    refuses a ticket archived without its orchestrator's record.
 
