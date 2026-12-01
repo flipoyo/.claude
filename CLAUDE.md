@@ -8,7 +8,7 @@
 
 **What this document is.** The map for anyone, human or agent, doing development work in
 atCGS: what to load first, where each kind of rule lives, the orders for
-`implement <ticket>`, and the titles of the steps that finish a change. It holds no command
+`implement <ticket>` and `update agent`, and the titles of the steps that finish a change. It holds no command
 and no rule stated elsewhere.
 
 **Why it exists.** atCGS became a ComplexGitSync Operating Space with the agentic layout on
@@ -24,6 +24,7 @@ points to.
 graph TD
     CLAUDE["CLAUDE.md<br/>YOU ARE HERE"] -->|"load in full, every session"| DIGEST["digest.md"]
     CLAUDE -->|"'implement X': ask, work,<br/>launch the orchestrator"| PAIR["worker + orchestrator<br/>(gated by cgitsync commit)"]
+    CLAUDE -->|"'update agent': pull the shared mounts,<br/>re-derive the local level"| UPD["fill-ins, digest, orders"]
     CLAUDE -->|"the steps"| DEV["atcgs-dev.md (.dev)"]
     DEV --> VER["Versioning.md"]
     CLAUDE -->|"tickets"| TK["DevTickets/README.md"]
@@ -61,27 +62,72 @@ reference is `TUTOS/operator/REFERENCE.md`.
 
 ## When the owner says `implement <ticket>`
 
-These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.1). Do them in
-this order.
+These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.1 and §4.3).
+Do them in this order. You are the **lead**: the session the owner talks to.
 
-1. **`implement <ticket>` is the explicit request for a subagent.** Launching the orchestrator
-   needs no further permission.
+1. **`implement <ticket>` is the explicit request for subagents**: the orchestrator, and one
+   worker per lane when the ticket has lanes. Launching them needs no further permission.
 2. **Read the ticket, then ask every open *Decisions for the owner* with `AskUserQuestion`
    before the first edit.** A recommendation is never the answer.
-3. **Implement as the worker**: code, tests, docs, tutorials, REFERENCE rows. **Never** run
-   `bump-version`, write a self-history record, or score your own work.
-4. **Launch the orchestrator with the Agent tool, in the foreground.** Give it the ticket's
-   name, every repository the diff touches, and the owner's answers. Tell it to quote the work
-   against [atcgs-dev.md](../.dev/atcgs-dev.md) and AdditionalSpecs §3–§5, choose the level,
-   run `pixi run bump-version`, write the CHANGELOG entry and the record
-   (`pixi run cgitsync self-history add --ticket <Name>`), and propose **one** commit message
-   for every repository touched.
-5. **Fix every defect it reports, then send the work back to the same orchestrator.** Repeat
-   until it reports no blocking defect.
-6. **Only then archive the ticket and deliver the commit message.** `cgitsync commit` refuses
-   a ticket archived without its orchestrator's record.
+3. **Freeze, then split.**
+   - **A ticket with lanes** (it lists them, with the files each owns): launch the
+     orchestrator first (Agent tool) to freeze the shared interfaces in AdditionalSpecs.
+     Then launch **every ready lane at once**, in one message: one Agent call per lane,
+     `isolation: "worktree"`, each given its lane's row, the files it owns, the frozen
+     interfaces and the owner's answers. A lane that waits for another's code starts
+     anyway, on the frozen interface with a stub. Do not write a lane's code yourself while
+     it has a worker.
+   - **A ticket with no lanes**: implement it yourself, as the only worker: code, tests,
+     docs, tutorials, REFERENCE rows.
+   - Either way, no worker ever runs `bump-version`, writes a self-history record, scores
+     its own work, or touches the version files, the CHANGELOG's version heading or the
+     ticket.
+4. **Launch the orchestrator with the Agent tool, and wait for its report.** Give it the
+   ticket's name, every repository and lane the diff touches, and the owner's answers. Tell
+   it to quote each lane on its own and then the merged whole against
+   [atcgs-dev.md](../.dev/atcgs-dev.md) and AdditionalSpecs §3–§5; to choose the level and
+   run `pixi run bump-version` once, for the whole; to write the CHANGELOG entry and one
+   record per lane (`pixi run cgitsync self-history add --ticket <Name>`); and to propose
+   **one** commit message for every repository touched.
+5. **Send each defect to the worker that owns it** (SendMessage to that lane's agent, or fix
+   it yourself when you are the only worker), then send the work back to **the same
+   orchestrator**. Repeat until it reports no blocking defect. Merge a lane's worktree into
+   `HT-BETA` only once the orchestrator has passed it.
+6. **Only then archive the ticket and deliver the commit message.** `cgitsync commit`
+   refuses a ticket archived without its orchestrator's record.
 
 Drafting, ranking or closing a ticket is orchestration already and launches nobody.
+
+## When the owner says `update agent`
+
+These are orders ([SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7). Do them in this
+order, from the tree's root.
+
+1. **Find what moved.** `pixi run cgitsync status --json`: the repositories whose path is
+   under `.agent/.distant/` with a `sync` that says `behind`. Name them. None, and the last
+   `pixi run check-spectree` clean: say so and stop. (`ComplexGitSync`, the tool, is no spec
+   mount: its pin moves with `pixi update complexgitsync`, a released change, never here.)
+2. **Note where each stands** (`git -C <mount> rev-parse HEAD`), then **bring them up** with
+   `pixi run cgitsync pull`, which fast-forwards only. Never edit, merge into or push a
+   mount under `.agent/.distant/`. One that cannot fast-forward: report it, leave it. A mount
+   the owner already pulled: take its old commit from `git -C <mount> reflog`.
+3. **Read what changed**: `git -C <mount> log --oneline <old>..HEAD` and
+   `git -C <mount> diff <old>..HEAD`, file by file.
+4. **Re-derive the local level** for each changed pattern, following
+   [AgenticManifest.md](../.localSpec/AgenticManifest.md): the fill-ins whose `*Fills in:*`
+   line names it (`.dev/atcgs-dev.md`, `.dev/Versioning.md`, `.dev/DevTickets/README.md`,
+   `.localSpec/AGENT.md`, `.localSpec/AgenticManifest.md`, this file); every line of
+   [digest.md](../.localSpec/digest.md) citing it; the orders in this file; the manifest's
+   spec-file table.
+5. **Ask the owner, with `AskUserQuestion`, every choice** the new pattern leaves to the
+   project, before writing it. Never invent one.
+6. **Check**: `pixi run check-spectree`, `pixi run lint`, `pixi run test`,
+   `pixi run cgitsync status` with `errors=0`.
+7. **Report**: per mount, the commits it moved by; per local file, what changed and which
+   pattern change caused it; the decisions asked. Deliver one commit message
+   (`cgs-<version>`, the current version) for `.dev`, `.localSpec` and `.claude`. Never
+   change `atcgs/`: a pattern that asks for a code change becomes a ticket. No bump, no
+   commit and no push unless the owner asks.
 
 ## Before committing — the steps
 
