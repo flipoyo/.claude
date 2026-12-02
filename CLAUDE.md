@@ -19,8 +19,9 @@ choice, one short *fill-in* in `.agent/.local/` that opens with a
 This file is the way in.
 
 **What you will find.** What the project is, the two installs, the layout of
-the two levels, what to do when the owner says `implement <ticket>`, the
-eight checklist steps, and the few rules that have no other home.
+the two levels, what to do when the owner says `implement <ticket>` or
+`update agent`, the eight checklist steps, and the few rules that have no
+other home.
 
 **Who it is for.** Anyone changing code or docs in this repo. End users only
 need [README.md](../../../README.md); this file is for development.
@@ -36,6 +37,7 @@ step points to.
 graph TD
     CLAUDE["CLAUDE.md<br/>YOU ARE HERE"] -->|"load in full, every session"| DIGEST["digest.md"]
     CLAUDE -->|"'implement X': ask, work,<br/>launch the orchestrator"| PAIR["worker + orchestrator<br/>(gated: check-tickets)"]
+    CLAUDE -->|"'update agent': pull the shared<br/>mounts, re-derive the local level"| UPD["fill-ins · digest · orders"]
     CLAUDE -->|"the eight steps"| DEV["cgitsync-dev.md<br/>(.dev)"]
     DEV --> VER["Versioning.md"]
     CLAUDE -->|"tickets"| TK["DevTickets/README.md"]
@@ -110,12 +112,68 @@ These are orders, not a description, and they come before the eight steps
    archived without its orchestrator's record. If the ticket carries a role (`DEV1`,
    `DEV2`, `ORX`) it is on a roadmap: read `DevTickets/Roadmap/` before the first edit, and in the archiving change
    recolor its node and update its status, as [TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §8 says.
+7. **When the ticket names lanes, launch one worker per lane, in parallel**
+   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.3). You
+   are the lead:
+   - **The orchestrator goes first.** It freezes the interfaces the lanes
+     share, in the spec, before any worker starts.
+   - **Launch every ready lane in one message.** Each is an Agent call with
+     `isolation: "worktree"`.
+   - **A lane owns only files of the root repository** (`src/`, `tests/`,
+     `scripts/`). A worktree does not copy the nested repositories, so you
+     make the `docs/`, `.agent/` and ticket edits yourself, after the merge
+     (owner, 2026-12-02).
+   - **Never write a lane's code yourself, and never merge a lane the
+     orchestrator has not passed.** Send each defect to the worker that
+     owns the lane.
+   - **One orchestrator quotes each lane, then the merged whole.** It makes
+     the release call once, for the merged whole.
+
+   Never split a ticket into two lanes that edit the same file.
 
 Drafting, ranking or closing a ticket is orchestration already and
 launches nobody. Why the pair exists and why it is written as orders:
 [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4 and §4.1. This
 block restates §4.1 on purpose, as this project's exception (owner,
 2026-10-09): the orders bind only in the file every session loads.
+
+## When the owner says `update agent`
+
+These are orders (owner, 2026-12-02; the pattern is
+[SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7). The request is the
+permission. The work is what a shared mount changed, and nothing else.
+
+1. **Find what moved.** Run `cgitsync status` from this tree's root, and
+   name each `private/distant` row that is behind. None is behind: find the
+   commits each mount moved by since the local level was last brought up
+   (`git -C .agent/.distant/<mount> reflog`). Nothing new and
+   `pixi run check-spectree` clean: say so, and stop.
+2. **Bring them up.** Run `git -C .agent/.distant/<mount> pull --ff-only`
+   on each mount that is behind, and on no other repository (owner,
+   2026-12-02). Never edit, merge into or push a shared mount. A mount that
+   cannot fast-forward is reported and left alone.
+3. **Read the diff**, `git -C .agent/.distant/<mount> diff <old>..<new>`,
+   file by file.
+4. **Re-derive the local level** from that diff only:
+   - each fill-in whose `*Fills in:*` line names a changed pattern;
+   - every [digest.md](../.localSpec/digest.md) line citing it;
+   - the orders in this file;
+   - [AgenticManifest.md](../.localSpec/AgenticManifest.md), when a shared
+     spec file was added or removed.
+5. **Ask, with `AskUserQuestion`, every choice the new pattern leaves to
+   this project**, before writing it. A recommendation is never the answer.
+6. **Check.** Run `pixi run check-spectree`, `pixi run lint`,
+   `pixi run test` and `cgitsync status` (`errors=0`). A local file that
+   contradicts a pattern is a failure.
+7. **Report.**
+   - For each mount: the commits it moved by, one line each.
+   - For each local file: what changed and the pattern change that caused
+     it.
+   - The questions asked and their answers.
+   - One commit message for the local repositories.
+
+**Never** change `src/` (a pattern that asks for code becomes a ticket),
+bump a version, commit or push unless the owner asks.
 
 ## When the owner says `implement "CORR: @agent-dev"`
 
