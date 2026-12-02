@@ -19,8 +19,9 @@ choice, one short *fill-in* in `.agent/.local/` that opens with a
 This file is the way in.
 
 **What you will find.** What the project is, the two installs, the layout of
-the two levels, what to do when the owner says `implement <ticket>` or
-`update agent`, the eight checklist steps, and the few rules that have no
+the two levels, what to do when the owner says one of the commands that
+`pixi run agentic --help` lists (`implement`, `update agent`, `transfer ticket`,
+`write DevPlanTicket`, `plan`), the eight checklist steps, and the few rules that have no
 other home.
 
 **Who it is for.** Anyone changing code or docs in this repo. End users only
@@ -103,7 +104,11 @@ These are orders, not a description, and they come before the eight steps
    decide the version level, run `pixi run bump-version`, rebuild the PDFs,
    and write the record with `cgitsync self-history add`. Tell it to
    propose **one** commit message, to be used unchanged in every repository
-   the diff touches.
+   the diff touches. **Repeat to every worker and to the orchestrator that
+   nobody writes outside this Operating Space** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
+   §4.4): work another Operating Space must do becomes a short ticket in
+   `.agent/.local/.dev/DevTickets/dependencies/<that-space>/`, and nothing
+   else. A diff that touches a path outside this tree is a blocking defect.
 5. **Fix every defect it reports, then send the work back to the same
    orchestrator** for a re-quote. Repeat until it reports no blocking
    defect.
@@ -188,6 +193,82 @@ These are orders too (owner, 2026-10-29). A file whose first line is `CORR:` or 
    (lint, test, `status`) and deliver the commit message yourself.
 5. **List each correction and its resolution** in the report, so the owner can check every one.
 
+## When the owner says `transfer ticket`
+
+These are orders (owner, 2026-12-02; the pattern is
+[AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.4). The request is
+the permission, and it is the one time an agent writes in another Operating
+Space. It is never part of an `implement` run.
+
+1. **List what waits.** Every file under
+   `.agent/.local/.dev/DevTickets/dependencies/`, or the ones the owner
+   named. None: say so and stop.
+2. **Find each target.** The subfolder is the receiving Operating Space's
+   name. Read its path, and where its own `DevTickets/` sits, from that
+   Operating Space itself; ask the owner when it cannot be found for certain.
+3. **Copy, and only that.** Each ticket, unchanged, to
+   `DevTickets/shortTickets/<name>.md` of its target. A file of that name
+   already there stops that ticket and is asked of the owner. Write nothing
+   else there: no plan, no rank, no spec, no commit.
+4. **Close it here.** Add one last line saying where it went and on which
+   date, move it to `DevTickets/archive/.closedUserTicket/<YYYYMMDD>_<name>.md`,
+   and remove an empty `dependencies/<name>/`.
+5. **Report.** Each ticket, from where to where; the questions asked and
+   their answers; one commit message for both sides, starting with
+   `cgitsync-<version>`. No bump, commit or push unless the owner asks.
+
+## When the owner says `write DevPlanTicket <object>`
+
+These are orders (owner, 2026-12-02; the pattern is
+[TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.1). It is
+orchestration: it launches nobody, implements nothing and writes nothing
+outside this tree.
+
+1. **Give the object a file.** A request said in the session is written as a
+   short ticket in `.agent/.local/.dev/DevTickets/shortTickets/`, in the
+   owner's words.
+2. **Read the whole pile**: every ticket of `openTickets/` and the roadmap of
+   `DevTickets/Roadmap/` the object belongs to. The new plan agrees with them,
+   or the ones it collides with change in the same run.
+3. **Ask with `AskUserQuestion`** what changes the shape of the plan (branch,
+   priority, a choice between designs) before writing. What the
+   implementation will need decided goes into the plan under *Decisions for the
+   owner*.
+4. **Write the plan** as `<branch>_<priority>-<rank>[_<ROLE>]_<Name>_DevPlanTicket.md`
+   with this project's branches and prefixes ([DevTickets/README.md](../.dev/DevTickets/README.md) §2),
+   its `*Created:*` and `*Branch:*` lines, an abstract and a graph, *Decisions
+   for the owner*, and a **Lanes** section, always: each lane with the files it
+   alone owns, the interfaces two lanes share, and the waves with their gates.
+   A single lane says which file two lanes would both edit.
+5. **Archive the object in the same change**: a short ticket to
+   `archive/.closedUserTicket/`, a plan rewritten, split or superseded to
+   `archive/` with its deep copy in `archive/.deepArchive/`.
+6. **Report**: the plans written, renamed or archived, their lanes in one line
+   each, the questions asked and answered, and one commit message. Run
+   `pixi run check-tickets` and `pixi run check-spectree` first. No commit or
+   push unless the owner asks.
+
+## When the owner says `plan <goal>`
+
+These are orders (owner, 2026-12-02; the pattern is
+[TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.2). The roles
+it writes are held by people, never the lanes of one `implement` run.
+
+1. **Read** the goal, every open ticket, and the roadmap of this goal if one
+   exists in `.agent/.local/.dev/DevTickets/Roadmap/`: then update it, and the
+   owner saying `plan` acts as ORX for it.
+2. **Ask with `AskUserQuestion`, never invent people**: how many `DEV` roles,
+   what each holds, who holds `ORX` and each `DEV`, and the branch.
+3. **Cut the goal into tickets, one role each.** Write a missing one as
+   `write DevPlanTicket` does, lanes included; rename an existing one with its
+   role. `ORX` holds the gates and the last ticket, which checks the goal.
+4. **Write `DevTickets/Roadmap/<Goal>_Roadmap.md`** in the form of
+   [TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §8, and
+   **register it** in [DevTickets/README.md](../.dev/DevTickets/README.md) §2.1.
+5. **Report**: the roadmap, the tickets written or renamed, the questions
+   asked and answered, and one commit message. No commit or push unless the
+   owner asks.
+
 ## Before committing — the eight steps
 
 Do all of them as part of the change, not as a follow-up. **Each step's
@@ -201,7 +282,7 @@ shape and the reason are [AgentConduct.md](../../.distant/dev-sync/AgentConduct.
 5. Rebuild the docs PDFs after every `bump-version` and every docs change.
 6. Update `AdditionalSpecs.md`'s architecture section if module responsibility moved.
 7. Document any new CLI command in the user guide and the API docs; never in `README.md`.
-8. Deliver **one** commit message (`cgitsync-<version>`, three lines), used unchanged in every repository touched; never push without being asked.
+8. Deliver **one** commit message (`cgitsync-<version>`, three lines), used unchanged in every repository touched; never push without being asked. It holds **no quote character**: no apostrophe, no double quote, no backtick and no `$`, because the owner commits it from a shell ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §2). Check it before delivering it.
 
 The plans are in [DevTickets/](../.dev/DevTickets/README.md). The data
 contract and the attribution rules (an agent is never credited on a commit;
