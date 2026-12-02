@@ -7,8 +7,9 @@
 ## Abstract — read this first
 
 **What this document is.** The map for anyone, human or agent, doing development work in
-atCGS: what to load first, where each kind of rule lives, the orders for
-`implement <ticket>` and `update agent`, and the titles of the steps that finish a change. It holds no command
+atCGS: what to load first, where each kind of rule lives, the orders of each owner command
+that `pixi run agentic --help` lists (`implement`, `update agent`, `transfer ticket`,
+`write DevPlanTicket`, `plan`), and the titles of the steps that finish a change. It holds no command
 and no rule stated elsewhere.
 
 **Why it exists.** atCGS became a ComplexGitSync Operating Space with the agentic layout on
@@ -96,6 +97,13 @@ Do them in this order. You are the **lead**: the session the owner talks to.
 6. **Only then archive the ticket and deliver the commit message.** `cgitsync commit`
    refuses a ticket archived without its orchestrator's record.
 
+7. **Nobody writes outside this tree** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
+   §4.4), neither you, nor a worker, nor the orchestrator. Repeat it in the launch prompt of
+   the orchestrator and of every worker. Work another Operating Space must do becomes a
+   short ticket in `.agent/.local/.dev/DevTickets/dependencies/<name>/`, named in the
+   report, and nothing else; the orchestrator treats a diff outside this tree as a blocking
+   defect. Only the owner command `transfer ticket` carries it over.
+
 Drafting, ranking or closing a ticket is orchestration already and launches nobody.
 
 ## When the owner says `update agent`
@@ -103,11 +111,17 @@ Drafting, ranking or closing a ticket is orchestration already and launches nobo
 These are orders ([SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7). Do them in this
 order, from the tree's root.
 
-1. **Find what moved.** `pixi run cgitsync status --json`: the repositories whose path is
-   under `.agent/.distant/` with a `sync` that says `behind`. Name them. None, and the last
-   `pixi run check-spectree` clean: say so and stop. (`ComplexGitSync`, the tool, is no spec
-   mount: its pin moves with `pixi update complexgitsync`, a released change, never here.)
-2. **Note where each stands** (`git -C <mount> rev-parse HEAD`), then **bring them up** with
+1. **Find what moved.** `pixi run cgitsync fetch`, then `pixi run cgitsync status --json`:
+   the repositories whose path is under `.agent/.distant/` with a `sync` that says `behind`.
+   **A mount that is not behind can still have moved**: one the owner pulled, or cloned
+   afresh (no old commit in its reflog), is `synced` and still newer than the local level.
+   So also compare `git -C <mount> log -1 --format=%cI` of each shared mount with the date
+   of the last commit of `.dev`, `.localSpec` and `.claude`: a shared commit later than
+   them is work. Name them. None either way, and the last `pixi run check-spectree` clean:
+   say so and stop. (`ComplexGitSync`, the tool, is no spec mount: its pin moves with
+   `pixi update complexgitsync`, a released change, never here.)
+2. **Note where each stands** (`git -C <mount> rev-parse HEAD`; for a mount already moved,
+   the last commit older than the local level's date), then **bring them up** with
    `pixi run cgitsync pull`, which fast-forwards only. Never edit, merge into or push a
    mount under `.agent/.distant/`. One that cannot fast-forward: report it, leave it. A mount
    the owner already pulled: take its old commit from `git -C <mount> reflog`.
@@ -129,6 +143,74 @@ order, from the tree's root.
    change `atcgs/`: a pattern that asks for a code change becomes a ticket. No bump, no
    commit and no push unless the owner asks.
 
+## When the owner says `transfer ticket`
+
+These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.4). The
+request is the permission, and it is the one time an agent writes in another Operating
+Space. It is never part of an `implement` run.
+
+1. **List what waits.** Every file under `.agent/.local/.dev/DevTickets/dependencies/`, or
+   the ones the owner named. None: say so and stop.
+2. **Find each target.** The subfolder is the receiving Operating Space's name. Read its
+   path, and where its own `DevTickets/` sits, from that Operating Space itself; ask the
+   owner with `AskUserQuestion` when it cannot be found for certain.
+3. **Copy, and only that.** Each ticket, unchanged, to `DevTickets/shortTickets/<name>.md`
+   of its target. A file of that name already there stops that ticket and is asked of the
+   owner. Write nothing else there: no plan, no rank, no spec, no commit.
+4. **Close it here.** Add one last line saying where it went and on which date, move it to
+   `DevTickets/archive/.closedUserTicket/<YYYYMMDD>_<name>.md`, and remove an empty
+   `dependencies/<name>/`.
+5. **Report.** Each ticket, from where to where; the questions asked and their answers; one
+   commit message for both sides, starting with `cgs-<version>`. No bump, commit or push
+   unless the owner asks.
+
+## When the owner says `write DevPlanTicket <object>`
+
+These are orders ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.1).
+It is orchestration: it launches nobody, implements nothing and writes nothing outside
+this tree.
+
+1. **Give the object a file.** A request said in the session is written as a short ticket
+   in `.agent/.local/.dev/DevTickets/shortTickets/`, in the owner's words.
+2. **Read the whole pile**: every ticket of `openTickets/` and the roadmap of
+   `DevTickets/Roadmap/` the object belongs to. The new plan agrees with them, or the ones
+   it collides with change in the same run.
+3. **Ask with `AskUserQuestion`** what changes the shape of the plan (branch, priority, a
+   choice between designs) before writing. What the implementation will need decided goes
+   into the plan under *Decisions for the owner*.
+4. **Write the plan** as `HT-BETA_<priority>-<rank>[_<ROLE>]_<Name>_DevPlanTicket.md`
+   ([DevTickets/README.md](../.dev/DevTickets/README.md) §2), with its `*Created:*` and
+   `*Branch:*` lines, an abstract and a graph, *Decisions for the owner*, and a **Lanes**
+   section, always: each lane with the files it alone owns, the interfaces two lanes share,
+   and the waves with their gates. A single lane says which file two lanes would both edit.
+   Work for another Operating Space is not a lane: it is a ticket in
+   `DevTickets/dependencies/<name>/`.
+5. **Archive the object in the same change**: a short ticket to
+   `archive/.closedUserTicket/`, a plan rewritten, split or superseded to `archive/` with
+   its deep copy in `archive/.deepArchive/`.
+6. **Report**: the plans written, renamed or archived, their lanes in one line each, the
+   questions asked and answered, and one commit message. No commit or push unless the
+   owner asks.
+
+## When the owner says `plan <goal>`
+
+These are orders ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.2). The
+roles it writes are held by people, never the lanes of one `implement` run.
+
+1. **Read** the goal, every open ticket, and the roadmap of this goal if one exists in
+   `.agent/.local/.dev/DevTickets/Roadmap/`: then update it, and the owner saying `plan`
+   acts as ORX for it.
+2. **Ask with `AskUserQuestion`, never invent people**: how many `DEV` roles, what each
+   holds, who holds `ORX` and each `DEV`, and the branch.
+3. **Cut the goal into tickets, one role each.** Write a missing one as `write
+   DevPlanTicket` does, lanes included; rename an existing one with its role. `ORX` holds
+   the gates and the last ticket, which checks the goal.
+4. **Write `DevTickets/Roadmap/<Goal>_Roadmap.md`** in the form of
+   [TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §8, and **register it**
+   in [DevTickets/README.md](../.dev/DevTickets/README.md).
+5. **Report**: the roadmap, the tickets written or renamed, the questions asked and
+   answered, and one commit message. No commit or push unless the owner asks.
+
 ## Before committing — the steps
 
 Each step's command is in [atcgs-dev.md](../.dev/atcgs-dev.md).
@@ -140,7 +222,7 @@ Each step's command is in [atcgs-dev.md](../.dev/atcgs-dev.md).
 5. The documentation follows: REFERENCE rows (`tests/test_docs.py`), TUTOS, a short README.
 6. The specs stay true: AdditionalSpecs and the digest, in the same change.
 7. `pixi run contract-inspect` passes when `spec/contracts.toml` or what it describes changed.
-8. Deliver **one** commit message (`cgs-<version>`, three lines at most, no agent credit), used unchanged in every repository touched; never push without being asked.
+8. Deliver **one** commit message (`cgs-<version>`, three lines at most, no apostrophe, double quote, backtick or `$`, no agent credit), used unchanged in every repository touched; never push without being asked.
 
 ## Security
 
