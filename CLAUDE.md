@@ -18,8 +18,8 @@ no command and no rule that is stated elsewhere.
 in.
 
 **What you will find.** What the project is, the layout of the two levels,
-what to do when the owner says `implement <ticket>`, the eight checklist
-steps, and the few rules that have no other home.
+what to do when the owner says `implement <ticket>` or `update agent`, the
+eight checklist steps, and the few rules that have no other home.
 
 **Who it is for.** Anyone changing code or docs in this repo. End users only
 need [README.md](../../../README.md); this file is for development.
@@ -32,7 +32,8 @@ the steps below, and read the fill-in a step points to.
 ```mermaid
 graph TD
     CLAUDE["CLAUDE.md<br/>YOU ARE HERE"] -->|"load in full, every session"| DIGEST["digest.md"]
-    CLAUDE -->|"'implement X': ask, work,<br/>launch the orchestrator"| PAIR["worker + orchestrator"]
+    CLAUDE -->|"'implement X': ask, work,<br/>launch the orchestrator"| PAIR["worker + orchestrator<br/>(one worker per lane)"]
+    CLAUDE -->|"'update agent': pull what moved<br/>in .distant, re-derive"| UPD["the local level"]
     CLAUDE -->|"the eight steps"| DEV["cawaqs-dev.md<br/>(.dev)"]
     DEV --> VER["Versioning.md"]
     CLAUDE -->|"tickets"| TK["DevTickets/README.md"]
@@ -90,7 +91,10 @@ These are orders, not a description, and they come before the eight steps
    optional and needs no further permission.
 2. **Read the ticket, then ask every open *Decisions for the owner* with
    `AskUserQuestion` before the first edit.** A recommendation is never the
-   answer.
+   answer. A ticket whose name carries a role (`ORX`, `DEV<n>`) is on a
+   roadmap: read that roadmap first, and start only if it shows the ticket
+   `ready`, or only the steps its *Waits for* cell names as free
+   ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §8).
 3. **Implement as the worker**: code, tests, docs, and `pixi run bump-build
    <lib>` for each library whose `src/` you changed. **Never** run
    `bump-version`, write a self-history record, or score your own work.
@@ -103,11 +107,71 @@ These are orders, not a description, and they come before the eight steps
 5. **Fix every defect it reports, then send the work back to the same
    orchestrator** for a re-quote. Repeat until it reports no blocking
    defect.
-6. **Only then archive the ticket and deliver the commit message.**
+6. **Only then archive the ticket and deliver the commit message.** A
+   roadmap ticket's archiving also updates its roadmap in the same change:
+   its node turns `done`, every ticket that waited only for it turns
+   `ready`, and the gate it reaches is marked with the date.
+7. **When the ticket names lanes, launch one worker per lane, in parallel**
+   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.3). You
+   are the lead:
+   - **The orchestrator goes first.** It freezes the interfaces the lanes
+     share, in the spec, before any worker starts.
+   - **Launch every ready lane in one message.** A lane confined to the
+     cawaqs root repository is an Agent call with `isolation: "worktree"`.
+     A worktree copies only the root, never `src/lib*` or `src/scripts`,
+     which are repositories of their own: **a lane that touches a library
+     or `scripts` never runs in parallel**. It runs alone, in your tree,
+     after the parallel lanes are merged (owner, 2026-12-02).
+   - **Never write a lane's code yourself, and never merge a lane the
+     orchestrator has not passed.** Send each defect to the worker that
+     owns the lane.
+   - **One orchestrator quotes each lane, then the merged whole.** It makes
+     the release call (`bump-version`) once, for the merged whole.
+
+   Never split a ticket into two lanes that edit the same file. The lanes of
+   one run are not a roadmap: a roadmap coordinates people across tickets.
 
 Drafting, ranking or closing a ticket is orchestration already and
 launches nobody. Why the pair exists:
 [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4 and §4.1.
+
+## When the owner says `update agent`
+
+These are orders (owner, 2026-12-02; the pattern is
+[SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7). The request is the
+permission. The work is what a shared mount changed, and nothing else.
+
+1. **Find what moved.** Run `pixi run cgitsync status` from the cawaqs
+   root, and name each `private/distant` row (`DevSpec`, `.ticketing`,
+   `DocSpec`) that is behind. None is behind: list the commits each mount
+   holds since the local level was last brought up (the date of the last
+   `update agent` commit in `.claude`, against
+   `git -C .agent/.distant/<mount> log`). Nothing new: say so, and stop.
+2. **Bring them up.** Run `git -C .agent/.distant/<mount> pull --ff-only`
+   on each mount that is behind, and on no other repository. Never edit,
+   merge into or push a shared mount. A mount that cannot fast-forward is
+   reported and left alone.
+3. **Read the diff**, `git -C .agent/.distant/<mount> diff <old>..<new>`,
+   file by file.
+4. **Re-derive the local level** from that diff only:
+   - each fill-in whose `*Fills in:*` line names a changed pattern;
+   - every [digest.md](../.localSpec/digest.md) line citing it;
+   - the orders in this file;
+   - [AgenticManifest.md](../.localSpec/AgenticManifest.md), when a shared
+     spec file was added or removed.
+5. **Ask, with `AskUserQuestion`, every choice the new pattern leaves to
+   this project**, before writing it. A recommendation is never the answer.
+6. **Check.** The spec-tree check of AgenticManifest (every `*Fills in:*`
+   line agrees with the manifest, every rule is in the digest, every link
+   resolves), then `pixi run check-version` and `pixi run cgitsync status`
+   (`errors=0`). A local file that contradicts a pattern is a failure.
+7. **Report.** For each mount, the commits it moved by, one line each. For
+   each local file, what changed and the pattern change that caused it. The
+   questions asked and their answers. One commit message for the local
+   repositories.
+
+**Never** change `src/` or a library (a pattern that asks for code becomes
+a ticket), bump a version, commit or push unless the owner asks.
 
 ## When the owner says `implement "CORR: @agent-dev"`
 
@@ -160,6 +224,7 @@ document opens with a `*Created: YYYY-MM-DD*` line, and a local spec with a
 DOCSTYLE §1. No document names a person.
 
 Planning tickets carry a filename lifecycle and a `*Branch:*` line, both in
-[TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md); this
-project's branches and prefixes are in
+[TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md), and a
+ticket on a roadmap a role in its name (§2.4, §8); this project's branches,
+prefixes and roadmaps are in
 [DevTickets/README.md](../.dev/DevTickets/README.md).
