@@ -131,6 +131,14 @@ These are orders, not a description, and they come before the eight steps
    - **Never write a lane's code yourself, and never merge a lane the
      orchestrator has not passed.** Send each defect to the worker that
      owns the lane.
+   - **Once a lane is merged, remove its working copy and its branch**
+     (`git worktree remove .claude/worktrees/agent-<id>`, then
+     `git branch -D` its branch), before the orchestrator quotes the merged
+     whole. `git worktree list` then shows the main tree only. A copy left
+     behind becomes a gitlink to an unpushed commit at the next
+     `git add --all`: this is what broke `HT-BETA` in 9.1.0 and 9.2.0
+     ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5,
+     owner, 2026-12-04).
    - **One orchestrator quotes each lane, then the merged whole.** It makes
      the release call once, for the merged whole.
 
@@ -282,7 +290,7 @@ shape and the reason are [AgentConduct.md](../../.distant/dev-sync/AgentConduct.
 5. Rebuild the docs PDFs after every `bump-version` and every docs change.
 6. Update `AdditionalSpecs.md`'s architecture section if module responsibility moved.
 7. Document any new CLI command in the user guide and the API docs; never in `README.md`.
-8. Deliver **one** commit message (`cgitsync-<version>`, three lines), used unchanged in every repository touched; never push without being asked. It holds **no quote character**: no apostrophe, no double quote, no backtick and no `$`, because the owner commits it from a shell ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §2). Check it before delivering it.
+8. Deliver **one** commit message (`cgitsync-<version>`, three lines), used unchanged in every repository touched; never push without being asked. First run `python3 .agent/.distant/dev-sync/scripts/tree_integrity.py` in every repository touched, for every change: while it refuses, no message is delivered ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5). It holds **no quote character**: no apostrophe, no double quote, no backtick and no `$`, because the owner commits it from a shell ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §2). Check it before delivering it.
 
 The plans are in [DevTickets/](../.dev/DevTickets/README.md). The data
 contract and the attribution rules (an agent is never credited on a commit;
