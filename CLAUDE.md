@@ -51,8 +51,9 @@ adminSys administers Linux-like servers with one rule: what depends on the distr
 lives in `os/<family>/`, nothing else may know which one runs. In the DigitalTwin
 infrastructure it installs the hardware level of the GATEs, the servers that host TWINs
 (Operating Spaces with an atCGS gate); keys and identities belong to sshKeyGen and atCGS.
-Its command line is `bin/sys` today; the class-based package with the `asys` command line is
-a proposal (ticket `AsPackage`), not a rule. Admin-facing overview:
+Its command line is `bin/sys` (bash) and, since 0.2.0, `asys`, the command line of the Python
+package `adminsys` (ticket `AsPackage`, wave A delivered; its interfaces are frozen in
+[AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) §8). Admin-facing overview:
 [README.md](../../../README.md).
 
 ## Layout — the developer install and the two levels
@@ -248,7 +249,7 @@ detail are in [as-dev.md](../.dev/as-dev.md)**; the shape and the reason are
 [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §1.
 
 1. `pixi run lint` passes with no new finding, and `pixi run sys detect` prints a `family` line.
-2. No build counter (nothing is built) until `AsPackage`.
+2. No build counter (nothing is built); `pixi run test` and `pixi run lint-py` (environment `py`) pass for a change to `src/adminsys/` or `tests/`.
 3. `cgitsync status`, run from this tree's own root, must show `errors=0`, and the integrity guard must find every touched repository clean.
 4. `cgitsync version bump {patch,minor,major}` (it runs `pixi run bump-version`), `patch` at least, for every change to a script, a spec, a task or a user document; never hand-edit a version field.
 5. Write the version's `CHANGELOG.md` entry.
