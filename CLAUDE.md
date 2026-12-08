@@ -52,7 +52,7 @@ lives in `os/<family>/`, nothing else may know which one runs. In the DigitalTwi
 infrastructure it installs the hardware level of the GATEs, the servers that host TWINs
 (Operating Spaces with an atCGS gate); keys and identities belong to sshKeyGen and atCGS.
 Its command line is `bin/sys` (bash) and, since 0.2.0, `asys`, the command line of the Python
-package `adminsys` (ticket `AsPackage`, wave A delivered; its interfaces are frozen in
+package `adminsys` (ticket `AsPackage`, delivered on fakes only and continued by `AsPackageFinal`; its interfaces are frozen in
 [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) §8). Admin-facing overview:
 [README.md](../../../README.md).
 
@@ -112,7 +112,10 @@ this order.
    continue it with `SendMessage` rather than launching a second. Send each defect to
    the worker that owns the lane. Merge a lane only after the orchestrator passes it,
    then remove its worktree and its branch before the orchestrator quotes the merged
-   whole. Never write a lane's code yourself while it has a worker.
+   whole. Never write a lane's code yourself while it has a worker. **Check each
+   worktree's base**: the harness may cut it from a stale `origin/HEAD`; when it does
+   (`git log -1` in the worktree is not the committed HEAD), create the worktree yourself
+   with `git worktree add .claude/worktrees/<lane> -b lane-<lane> HEAD` and tell the worker.
 9. **Run the integrity guard before delivering a commit message**
    ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5): you and the
    orchestrator both, from the root of every repository the diff touches (command in
