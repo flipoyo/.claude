@@ -39,7 +39,7 @@ graph TD
     CLAUDE -->|"tickets"| TK["DevTickets/README.md"]
     CLAUDE -->|"architecture"| SPEC["AdditionalSpecs.md"]
     CLAUDE -->|"the patterns"| DIST[".agent/.distant/<br/>DevSpecs · AgentConduct<br/>SpecTree · TICKETLIFECYCLE · DOCSTYLE"]
-    CLAUDE -->|"gate before commit"| CI["lint + sys detect + check-public<br/>+ status errors=0"]
+    CLAUDE -->|"gate before commit"| CI["lint + sys detect + check-public<br/>+ status errors=0 + tree_integrity"]
 
     classDef here fill:#1565C0,color:#fff,stroke:#111,stroke-width:2px;
     class CLAUDE here;
@@ -109,8 +109,14 @@ this order.
    and `run_in_background: true`. Give each worker its lane, the files it owns, the
    frozen interfaces, and the stubs it may use. **One orchestrator for the whole ticket**:
    continue it with `SendMessage` rather than launching a second. Send each defect to
-   the worker that owns the lane. Merge a lane only after the orchestrator passes it.
-   Never write a lane's code yourself while it has a worker.
+   the worker that owns the lane. Merge a lane only after the orchestrator passes it,
+   then remove its worktree and its branch before the orchestrator quotes the merged
+   whole. Never write a lane's code yourself while it has a worker.
+9. **Run the integrity guard before delivering a commit message**
+   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5): you and the
+   orchestrator both, from the root of every repository the diff touches (command in
+   [as-dev.md](../.dev/as-dev.md) *Commands*). Tell the orchestrator so in its launch
+   prompt. A refusal is a blocking defect: no commit message while it stands.
 8. **Nobody writes outside this tree** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
    §4.4). Repeat it in the launch prompt of the orchestrator and of every worker. Work
    another Operating Space must do becomes a short ticket in
@@ -243,7 +249,7 @@ detail are in [as-dev.md](../.dev/as-dev.md)**; the shape and the reason are
 
 1. `pixi run lint` passes with no new finding, and `pixi run sys detect` prints a `family` line.
 2. No build counter (nothing is built) until `AsPackage`.
-3. `cgitsync status`, run from this tree's own root, must show `errors=0`.
+3. `cgitsync status`, run from this tree's own root, must show `errors=0`, and the integrity guard must find every touched repository clean.
 4. `cgitsync version bump {patch,minor,major}` (it runs `pixi run bump-version`), `patch` at least, for every change to a script, a spec, a task or a user document; never hand-edit a version field.
 5. Write the version's `CHANGELOG.md` entry.
 6. Update `AdditionalSpecs.md` and `CLASSIFICATION.md` if a responsibility moved between the portable part and `os/<family>/`.
