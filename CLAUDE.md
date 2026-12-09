@@ -19,9 +19,9 @@ way in. It was adapted on 2026-12-09 from HydrologicalTwinAlphaSeries's,
 itself seeded from ComplexGitSync's.
 
 **What you will find.** What the project is, the developer install, the
-layout of the two levels, what to do when the owner says
-`implement <ticket>`, the eight checklist steps, and the few rules that
-have no other home.
+layout of the two levels, the orders of every owner command (listed by
+`pixi run agentic --help`), the eight checklist steps, and the few rules
+that have no other home.
 
 **Who it is for.** Anyone changing code or docs in this repo. End users go
 through [README.md](../../../README.md).
@@ -94,29 +94,105 @@ Do them in this order.
    optional and needs no further permission.
 2. **Read the ticket, then ask every open *Decisions for the owner* with
    `AskUserQuestion` before the first edit.** A recommendation is never the
-   answer.
-3. **Implement as the worker**: code, tests, docs. **Never** run
-   `cgitsync version bump`, write a self-history record, or score your own
-   work.
+   answer. If the ticket carries a role (`ORX`, `DEV1`, `DEV2`, …) it is on
+   a roadmap: read `.agent/.local/.dev/DevTickets/Roadmap/` before the first
+   edit.
+3. **Implement as the worker**: code, tests, docs. **Never** bump the
+   version, write a self-history record, or score your own work.
 4. **Launch the orchestrator with the Agent tool, in the foreground.** Give
    it the ticket's name, every repository the diff touches, and the
    owner's answers. Tell it to quote the work against the eight steps,
    with a *Docs touched* line (every document the doc-impact map names
    for the diff, and whether it was updated; a missing one is blocking),
    decide the version level, bump it ([Versioning.md](../.dev/Versioning.md)),
-   and write the record with `cgitsync self-history add`. Tell it to propose
-   **one** commit message, to be used unchanged in every repository the diff
-   touches.
+   run the integrity guard, and write the record with
+   `cgitsync self-history add`. Tell it to propose **one** commit message,
+   to be used unchanged in every repository the diff touches. **Repeat to
+   every worker and to the orchestrator that nobody writes outside this
+   Operating Space** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
+   §4.4): `htas/`, `cawaqs/`, `ComplexGitSync/` and `.agent/.distant/` are
+   read-only, and work another Operating Space must do becomes a short
+   ticket in `.agent/.local/.dev/DevTickets/dependencies/<that-space>/`, and
+   nothing else. A diff that touches a path outside this tree is a blocking
+   defect.
 5. **Fix every defect it reports, then send the work back to the same
    orchestrator** for a re-quote. Repeat until it reports no blocking
    defect.
-6. **Only then archive the ticket and deliver the commit message.**
+6. **Only then archive the ticket and deliver the commit message.** A ticket
+   on a roadmap has its node recolored and its status updated in the
+   archiving change ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §8).
+7. **When the ticket names lanes, launch one worker per lane, in parallel**
+   ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.3). You
+   are the lead:
+   - **The orchestrator goes first.** It freezes the interfaces the lanes
+     share, in the spec, before any worker starts.
+   - **Launch every ready lane in one message.** Each is an Agent call with
+     `isolation: "worktree"`, which writes its copy under
+     `.claude/worktrees/` at the HTBS root. Add `.claude/worktrees/` to the
+     root `.gitignore` in the change that first runs lanes.
+   - **A lane owns only files of the root repository** (`src/`, `tests/`,
+     `.config/`, `pixi.toml`). A worktree does not copy the mounts, so you
+     make the `.agent/` and ticket edits yourself, after the merge (owner,
+     2026-12-09).
+   - **Never write a lane's code yourself, and never merge a lane the
+     orchestrator has not passed.** Send each defect to the worker that
+     owns the lane.
+   - **Once a lane is merged, remove its working copy and its branch**
+     (`git worktree remove .claude/worktrees/agent-<id>`, then
+     `git branch -D` its branch), before the orchestrator quotes the merged
+     whole. `git worktree list` then shows the main tree only
+     ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5).
+   - **One orchestrator quotes each lane, then the merged whole.** It makes
+     the release call once, for the merged whole.
+
+   Never split a ticket into two lanes that edit the same file.
 
 Drafting, ranking or closing a ticket is orchestration already and
 launches nobody. Why the pair exists:
 [AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4 and §4.1. This
 block restates §4.1 on purpose: the orders bind only in the file every
 session loads.
+
+## When the owner says `update agent`
+
+These are orders (owner, 2026-12-09; the pattern is
+[SpecTree.md](../../.distant/dev-sync/SpecTree.md) §7). The request is the
+permission. The work is what a shared mount changed, and nothing else.
+
+1. **Find what moved.** Run `git -C .agent/.distant/<mount> fetch` and
+   `cgitsync status` from this tree's root, and name each `.agent/.distant/`
+   mount that is behind its remote. None is behind: find the commits each
+   mount moved by since the local level was last brought up (the last
+   `update agent` commit of `.agent/.local/.claude`, or
+   `git -C .agent/.distant/<mount> reflog`). Nothing new and
+   `pixi run agentic --check` clean: say so, and stop.
+2. **Bring them up.** Run `git -C .agent/.distant/<mount> pull --ff-only`
+   on each mount that is behind, and on no other repository. Never edit,
+   merge into or push a shared mount. A mount that cannot fast-forward is
+   reported and left alone.
+3. **Read the diff**, `git -C .agent/.distant/<mount> diff <old>..<new>`,
+   file by file.
+4. **Re-derive the local level** from that diff only:
+   - each fill-in whose `*Fills in:*` line names a changed pattern;
+   - every [digest.md](../.localSpec/digest.md) line citing it;
+   - the orders in this file, and the *Owner commands* table of
+     [AgenticManifest.md](../.localSpec/AgenticManifest.md);
+   - the manifest's spec files, when a shared spec file was added or
+     removed.
+5. **Ask, with `AskUserQuestion`, every choice the new pattern leaves to
+   this project**, before writing it. A recommendation is never the answer.
+6. **Check.** Run `pixi run agentic --check`, `pixi run lint`,
+   `pixi run test`, the integrity guard and `cgitsync status` (`errors=0`).
+   A local file that contradicts a pattern is a failure.
+7. **Report.**
+   - For each mount: the commits it moved by, one line each.
+   - For each local file: what changed and the pattern change that caused
+     it.
+   - The questions asked and their answers.
+   - One commit message for the local repositories.
+
+**Never** change `src/` (a pattern that asks for code becomes a ticket),
+bump a version, commit or push unless the owner asks.
 
 ## When the owner says `implement "CORR: @agent-dev"`
 
@@ -136,6 +212,88 @@ file itself.
    commit message yourself.
 5. **List each correction and its resolution** in the report.
 
+## When the owner says `transfer ticket`
+
+These are orders (owner, 2026-12-09; the pattern is
+[AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.4). The request
+is the permission, and it is the one time an agent writes in another
+Operating Space. It is never part of an `implement` run.
+
+1. **List what waits.** Every file under
+   `.agent/.local/.dev/DevTickets/dependencies/`, or the ones the owner
+   named. None: say so and stop.
+2. **Find each target.** The subfolder is the receiving Operating Space's
+   name. Read its path, and where its own `DevTickets/` sits, from that
+   Operating Space itself; ask the owner when it cannot be found for
+   certain.
+3. **Copy, and only that.** Each ticket, unchanged, to
+   `DevTickets/shortTickets/<name>.md` of its target. A file of that name
+   already there stops that ticket and is asked of the owner. Write nothing
+   else there: no plan, no rank, no spec, no commit.
+4. **Close it here.** Add one last line saying where it went and on which
+   date, move it to `DevTickets/archive/.closedUserTicket/<YYYYMMDD>_<name>.md`,
+   and remove an empty `dependencies/<name>/`.
+5. **Report.** Each ticket, from where to where; the questions asked and
+   their answers; one commit message for both sides, starting with
+   `HydrologicalTwinBetaSeries-<version>`. No bump, commit or push unless
+   the owner asks.
+
+## When the owner says `write DevPlanTicket <object>`
+
+These are orders (owner, 2026-12-09; the pattern is
+[TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.1). It is
+orchestration: it launches nobody, implements nothing and writes nothing
+outside this tree.
+
+1. **Give the object a file.** A request said in the session is written as a
+   short ticket in `.agent/.local/.dev/DevTickets/shortTickets/`, in the
+   owner's words.
+2. **Read the whole pile**: every ticket of `openTickets/` and the roadmap of
+   `DevTickets/Roadmap/` the object belongs to. The new plan agrees with
+   them, or the ones it collides with change in the same run.
+3. **Ask with `AskUserQuestion`** what changes the shape of the plan
+   (branch, priority, a choice between designs) before writing. What the
+   implementation will need decided goes into the plan under *Decisions for
+   the owner*.
+4. **Write the plan** as `<branch>_<priority>-<rank>[_<ROLE>]_<Name>_DevPlanTicket.md`
+   with this project's branches and prefixes
+   ([DevTickets/README.md](../.dev/DevTickets/README.md) §2), its
+   `*Created:*` and `*Branch:*` lines, an abstract and a graph, *Decisions
+   for the owner*, and a **Lanes** section, always: each lane with the files
+   it alone owns (root-repository files only, as in `implement` step 7), the
+   interfaces two lanes share, and the waves with their gates. A single lane
+   says which file two lanes would both edit.
+5. **Archive the object in the same change**: a short ticket to
+   `archive/.closedUserTicket/`, a plan rewritten, split or superseded to
+   `archive/` with its deep copy in `archive/.deepArchive/`.
+6. **Report**: the plans written, renamed or archived, their lanes in one
+   line each, the questions asked and answered, and one commit message. Run
+   `pixi run agentic --check` first. No commit or push unless the owner
+   asks.
+
+## When the owner says `plan <goal>`
+
+These are orders (owner, 2026-12-09; the pattern is
+[TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.2). The
+roles it writes are held by people, never the lanes of one `implement` run.
+
+1. **Read** the goal, every open ticket, and the roadmap of this goal if one
+   exists in `.agent/.local/.dev/DevTickets/Roadmap/`: then update it, and
+   the owner saying `plan` acts as ORX for it.
+2. **Ask with `AskUserQuestion`, never invent people**: how many `DEV`
+   roles, what each holds, who holds `ORX` and each `DEV`, and the branch.
+3. **Cut the goal into tickets, one role each.** Write a missing one as
+   `write DevPlanTicket` does, lanes included; rename an existing one with
+   its role. `ORX` holds the gates and the last ticket, which checks the
+   goal.
+4. **Write `DevTickets/Roadmap/<Goal>_Roadmap.md`** in the form of
+   [TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §8, and
+   **register it** in [DevTickets/README.md](../.dev/DevTickets/README.md)
+   §2.1.
+5. **Report**: the roadmap, the tickets written or renamed, the questions
+   asked and answered, and one commit message. No commit or push unless the
+   owner asks.
+
 ## Before committing — the eight steps
 
 Do all of them as part of the change, not as a follow-up. **Each step's
@@ -146,12 +304,12 @@ HTBS is laid out as ComplexGitSync is: `pixi.toml` holds the version,
 
 1. `pixi run lint` and `pixi run test` must both pass.
 2. Build counter: none yet (`audit.md`); nothing to do until HTBS has one.
-3. `cgitsync status`, run from this tree's own root, must show `errors=0`.
+3. `cgitsync status`, run from this tree's own root, must show `errors=0`, and the integrity guard (`tree_integrity.py`, a `pre-commit` hook in every repository of this tree) must find each touched repository clean.
 4. Bump the version for every change under `src/`, `patch` at least: all four copies in one change, which `test_version.py` holds equal, until a `bump-version` task exists ([Versioning.md](../.dev/Versioning.md)); nothing automatic writes one: there is no CI.
 5. User guide: none yet; nothing to rebuild.
 6. Update `AdditionalSpecs.md` if a responsibility moved between components.
 7. Update every document the doc-impact map names for the change, in the same change: `src/` is the reference, and a document names nothing `src/` lacks. The README stays user-facing, at most 250 lines.
-8. Deliver **one** commit message (`HydrologicalTwinBetaSeries-<version>`, three lines), used unchanged in every repository touched; never push without being asked.
+8. Deliver **one** commit message (`HydrologicalTwinBetaSeries-<version>`, three lines, with no apostrophe, double quote, backtick or `$`), used unchanged in every repository touched; never push without being asked.
 
 The plans are in [DevTickets/](../.dev/DevTickets/README.md). The
 attribution rules (an agent is never credited on a commit; the public front
