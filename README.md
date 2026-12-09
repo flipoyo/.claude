@@ -19,4 +19,4 @@ mounted at `.agent/.local/.claude/`, it is never read by the harness.
 The consuming project may track `CLAUDE.md` and `AGENT.md` at its own root as
 symbolic links into this mount (`CLAUDE.md -> .agent/.local/.claude/CLAUDE.md`,
 `AGENT.md -> .agent/.local/.claude/AGENT.md`), so Claude Code finds them at
-the exact path it expects. HydrologicalTwinBetaSeries does not have them yet.
+the exact path it expects. HydrologicalTwinBetaSeries has them since 2026-12-10.
