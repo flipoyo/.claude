@@ -219,7 +219,7 @@ Each step's command is in [atcgs-dev.md](../.dev/atcgs-dev.md).
 2. `pixi run check-spectree` passes when a spec, a link or the manifest changed.
 3. `pixi run cgitsync status` shows `errors=0`.
 4. A released change is bumped: `pixi run bump-version`, `patch` at least, and its CHANGELOG entry.
-5. The documentation follows: REFERENCE rows (`tests/test_docs.py`), TUTOS, a short README.
+5. The documentation follows: REFERENCE rows (`tests/unit/test_docs.py`), TUTOS, a short README.
 6. The specs stay true: AdditionalSpecs and the digest, in the same change.
 7. `pixi run contract-inspect` passes when `spec/contracts.toml` or what it describes changed.
 8. Deliver **one** commit message (`cgs-<version>`, three lines at most, no apostrophe, double quote, backtick or `$`, no agent credit), used unchanged in every repository touched; never push without being asked.
