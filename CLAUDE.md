@@ -85,7 +85,7 @@ These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4
    [sshKeyGen-dev.md](../.dev/sshKeyGen-dev.md) and AdditionalSpecs §4–§5; to choose the
    level and run `pixi run bump-version` once, for the whole; to write the CHANGELOG entry
    and one record per lane (`pixi run cgitsync self-history add --ticket <Name>`); and to
-   propose **one** commit message for every repository touched.
+   propose **one** commit message for every repository touched. The lead first removes each merged lane's working copy and branch (`git worktree remove`, AgentConduct §4.5); the orchestrator runs the integrity guard and `pixi run agentic --check` among its checks.
 5. **Send each defect to the worker that owns it** (SendMessage to that lane's agent, or
    fix it yourself when you are the only worker), then send the work back to **the same
    orchestrator**. Repeat until it reports no blocking defect. Merge a lane's worktree
@@ -125,16 +125,69 @@ order, from the tree's root.
    (`sshKeyGen-<version>`) for `.dev`, `.localSpec` and `.claude`. No bump, no commit and no
    push unless the owner asks.
 
+## When the owner says `transfer ticket`
+
+These are orders ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.4). The request is
+the permission, and it is the one time an agent writes in another Operating Space. It is never
+part of an `implement` run.
+
+1. **List what waits**: every file under `.agent/.local/.dev/DevTickets/dependencies/`, or the
+   ones the owner named. None: say so and stop.
+2. **Find each target.** The subfolder is the receiving Operating Space's name; read its path,
+   and where its `DevTickets/` sits, from that Operating Space. Ask the owner when it cannot be
+   found for certain.
+3. **Copy, and only that**: each ticket, unchanged, to `DevTickets/shortTickets/<name>.md` of
+   its target. A file of that name already there stops that ticket and is asked of the owner.
+4. **Close it here**: add a last line saying where it went and when, move it to
+   `archive/.closedUserTicket/<YYYYMMDD>_<name>.md`, remove an empty `dependencies/<name>/`.
+5. **Report** each ticket, from where to where, and one commit message for both sides. No bump,
+   commit or push unless the owner asks.
+
+## When the owner says `write DevPlanTicket <object>`
+
+These are orders ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.1). It is
+orchestration: it launches nobody, implements nothing, and writes nothing outside this tree.
+
+1. **Give the object a file**: a request said in the session becomes a short ticket in
+   `DevTickets/shortTickets/`, in the owner's words.
+2. **Read the whole pile** (`openTickets/` and the roadmap, if any): the plan agrees with it,
+   or the tickets it collides with change in the same run.
+3. **Ask with `AskUserQuestion`** what changes the shape of the plan; what the implementation
+   needs decided goes under *Decisions for the owner*.
+4. **Write the plan** as `HT-BETA_<priority>-<rank>_<Name>_DevPlanTicket.md`
+   ([DevTickets/README.md](../.dev/DevTickets/README.md) §2): `*Created:*` and `*Branch:*`,
+   abstract and graph, *Decisions for the owner*, and **Lanes** always (files each lane alone
+   owns, shared interfaces, waves and gates). Work for another Operating Space is a ticket in
+   `dependencies/`, not a lane. No address, account or name of a person.
+5. **Archive the object in the same change**: a short ticket to `archive/.closedUserTicket/`, a
+   plan rewritten or split to `archive/` with its deep copy.
+6. **Report** the plans, their lanes, the questions and one commit message. No commit or push
+   unless the owner asks.
+
+## When the owner says `plan <goal>`
+
+These are orders ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md) §9.2). The roles
+it writes are held by people, never the lanes of one `implement` run.
+
+1. **Read** the goal, every open ticket, and the goal's roadmap in `DevTickets/Roadmap/`, if any.
+2. **Ask with `AskUserQuestion`, never invent people**: how many `DEV` roles, what each holds,
+   who holds `ORX` and each `DEV`, and the branch.
+3. **Cut the goal into tickets, one role each**, as `write DevPlanTicket` writes them; `ORX`
+   holds the gates and the last ticket.
+4. **Write `DevTickets/Roadmap/<Goal>_Roadmap.md`** (TICKETLIFECYCLE §8) and register it in
+   [DevTickets/README.md](../.dev/DevTickets/README.md).
+5. **Report** the roadmap, the tickets and one commit message. No commit or push unless asked.
+
 ## Before committing — the steps
 
 Each step's command is in [sshKeyGen-dev.md](../.dev/sshKeyGen-dev.md).
 
 1. `pixi run lint` and `pixi run test` pass.
-2. `pixi run cgitsync status` shows `errors=0`.
+2. `pixi run cgitsync status` shows `errors=0`, `pixi run agentic --check` agrees, and `tree_integrity.py` passes in every repository touched (a refusal blocks the commit message).
 3. A change under `src/`, or to what `genkey` or a pixi task does, is released: `pixi run bump-version`, `patch` at least, and its CHANGELOG entry.
 4. The specs stay true: AdditionalSpecs and the digest, in the same change.
 5. The README stays a short front page; a use case gets a tutorial in `TUTOS/`.
-6. Deliver **one** commit message (`sshKeyGen-<version>`, three lines at most, no agent credit), used unchanged in every repository touched; never push without being asked.
+6. Deliver **one** commit message (`sshKeyGen-<version>`, three lines at most, no agent credit, and no apostrophe, double quote, backtick or `$`: check it before delivering), used unchanged in every repository touched; never push without being asked.
 
 ## Security
 
