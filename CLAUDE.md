@@ -80,8 +80,9 @@ overview: [README.md](../../../README.md).
 | | `.localSpec` | [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) (what HTBS is made of), [AGENT.md](../.localSpec/AGENT.md) (roles), [audit.md](../.localSpec/audit.md), [digest.md](../.localSpec/digest.md) |
 | | `.dev` | [README.md](../.dev/README.md): the checklist ([htbs-dev.md](../.dev/htbs-dev.md)), [Versioning.md](../.dev/Versioning.md), and [DevTickets/](../.dev/DevTickets/README.md) — **private**; the public repository holds no tickets |
 
-`htas/`, `cawaqs/` (with its libraries) and `ComplexGitSync/` are other
-projects', mounted read-only: never edit them from this tree. A change one of
+`cawaqs/` (with its libraries) is another project's, mounted read-only, and
+HTAS and ComplexGitSync are Pixi packages under `.pixi/`: never edit them
+from this tree. A change one of
 them needs is a ticket in `DevTickets/dependencies/<project>/`.
 
 ## When the owner says `implement <ticket>`
@@ -110,7 +111,7 @@ Do them in this order.
    to be used unchanged in every repository the diff touches. **Repeat to
    every worker and to the orchestrator that nobody writes outside this
    Operating Space** ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md)
-   §4.4): `htas/`, `cawaqs/`, `ComplexGitSync/` and `.agent/.distant/` are
+   §4.4): `cawaqs/`, `.pixi/` and `.agent/.distant/` are
    read-only, and work another Operating Space must do becomes a short
    ticket in `.agent/.local/.dev/DevTickets/dependencies/<that-space>/`, and
    nothing else. A diff that touches a path outside this tree is a blocking
