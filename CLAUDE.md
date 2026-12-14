@@ -58,12 +58,14 @@ package `adminsys` (ticket `AsPackage`, delivered on fakes only and continued by
 
 ## Layout — the developer install and the two levels
 
-- **`.config/as-dev-beta.cgs`** is the developer install on `HT-BETA`: the project,
+- **`.config/asys-dev-beta.cgs`** is the developer install on `HT-BETA`: the project,
   ComplexGitSync as a read-only tool, the `.omniscience` ledger, `.memory` at
-  `.cgitsync`, and every agentic mount. Its header lists the install commands; the
+  `.cgitsync`, the secrets repository `adminSys-secrets` at `secrets/` (a `private/local` mount
+  the owner creates, git-crypt encrypted, locked until unlocked by hand; adminSys tracks nothing
+  under it), and every agentic mount. Its header lists the install commands; the
   checklist is in [as-dev.md](../.dev/as-dev.md). **`.config/as.cgs`** is the server
   install (adminSys and sshKeyGen, on `main`, no agentic mount).
-- `bin/sys`, `common/`, `lib/`, `os/<family>/`, `secrets/`; the admin's docs are
+- `bin/sys`, `common/`, `lib/`, `os/<family>/`; the admin's docs are
   `README.md`, `CLASSIFICATION.md`, `docs/`, `TUTOS/`.
 - **`.agent/`** is a plain directory, never a repository.
   [AgenticManifest.md](../.localSpec/AgenticManifest.md) is the one list of its mounts
