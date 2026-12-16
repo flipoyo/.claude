@@ -61,7 +61,7 @@ package `adminsys` (ticket `AsPackage`, delivered on fakes only and continued by
 - **`.config/asys-dev-beta.cgs`** is the developer install on `HT-BETA`: the project,
   ComplexGitSync as a read-only tool, the `.omniscience` ledger, `.memory` at
   `.cgitsync`, the secrets repository `adminSys-secrets` at `secrets/` (a `private/local` mount
-  the owner creates, git-crypt encrypted, locked until unlocked by hand; adminSys tracks nothing
+  the owner creates, git-crypt encrypted, locked until `pixi run genkey crypt-unlock secrets`, `git-crypt unlock` with a key file being only the way back; adminSys tracks nothing
   under it), and every agentic mount. Its header lists the install commands; the
   checklist is in [as-dev.md](../.dev/as-dev.md). **`.config/as.cgs`** is the server
   install (adminSys and sshKeyGen, on `main`, no agentic mount).
