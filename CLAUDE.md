@@ -52,7 +52,7 @@ lives in `os/<family>/`, nothing else may know which one runs. In the DigitalTwi
 infrastructure it installs the hardware level of the GATEs, the servers that host TWINs
 (Operating Spaces with an atCGS gate); keys and identities belong to sshKeyGen and atCGS.
 Its command line is `bin/sys` (bash) and, since 0.2.0, `asys`, the command line of the Python
-package `adminsys` (ticket `AsPackage`, delivered on fakes only and continued by `AsPackageFinal`; its interfaces are frozen in
+package `adminsys` (ticket `AsPackage`, delivered on fakes, then run on a real Debian host by `Molo1Takeover`, archived; its interfaces are frozen in
 [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) §8). Admin-facing overview:
 [README.md](../../../README.md).
 
