@@ -84,8 +84,10 @@ These are orders.
    the ticket, the diff, the owner's answers and
    [PaperSpec.md](../.localSpec/PaperSpec.md). It checks R1 (rejecting the
    new markup gives back `HEAD`), R2, R3 (the diff, every tracked file, the
-   proposed message), and that `pixi run build-paper` succeeds. It proposes
-   **one** commit message, with no trailer.
+   proposed message), and that `pixi run build-paper` succeeds. **Its first
+   gate is `python3 -I .agent/.local/.dev/scripts/check_tracked_changes.py`**
+   (with `--allow-preamble` only for a ticket that names the preamble). It
+   proposes **one** commit message, with no trailer.
 6. **Fix every defect it reports and send the work back** to the same
    orchestrator, until it reports none.
 7. **Then archive the ticket** ([TICKETLIFECYCLE.md](../../.distant/ticket/TICKETLIFECYCLE.md)
