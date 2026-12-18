@@ -13,7 +13,9 @@ and adding that project's `CLAUDE.md` and `AGENT.md`.
 The `ComplexGitSync` branch does not carry `settings.json` (owner,
 2026-10-09): mounted at `.agent/.local/.claude/`, it is never read by the
 harness, and its paths had gone stale. A harness configuration for this
-project, if one is wanted, is its own ticket.
+project, if one is wanted, is its own ticket. The `MetaDevSpace_HT-BETA`
+branch, seeded from `ComplexGitSync_HT-BETA`, carries MetaDevSpace's own
+`CLAUDE.md` and `AGENT.md`, and no `settings.json` either.
 
 The consuming project tracks `CLAUDE.md` and `AGENT.md` at its own root as
 symbolic links into this mount (`CLAUDE.md -> .claude/CLAUDE.md`,
