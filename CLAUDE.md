@@ -277,6 +277,23 @@ it writes are held by people, never the lanes of one `implement` run.
    asked and answered, and one commit message. No commit or push unless the
    owner asks.
 
+## When the owner says `merge request <FROM> <TO> <NAME> following roadmap <GOAL>`
+
+This session runs in the project MetaDevSpace (repository protoTw, branch HT-BETA). Follow `.agent/.local/.localSpec/MetaDevSpace.md` §3,
+in its order, and nothing else:
+
+1. `pixi run xos transfer <FROM> <TO> <NAME>`; read the dry run; then the same with `--apply`. If it stops
+   (unknown OSp, name taken, missing branch), stop and ask the owner.
+2. If MetaDevSpace §1 gives `<TO>`'s line owner a standing agreement, or the owner says it was given for this
+   ticket: in `<TO>`'s worktree (`pixi run xos open <TO>`), do `write DevPlanTicket` from the new short ticket
+   (TICKETLIFECYCLE §9.1), after reading `<TO>`'s own CLAUDE.md and `.localSpec` (`xos open <TO> --repo .claude`,
+   `--repo .localSpec`) and the roadmap `<GOAL>` whole (`pixi run xos roadmap <GOAL>`). Otherwise stop here and
+   say who must say `write DevPlanTicket` in `<TO>`.
+3. In the roadmap's own worktree, update `<GOAL>`'s row of that ticket: its new name and status.
+4. Report as MetaDevSpace §3 step 4 says, then `pixi run xos status`. No commit, no push, unless the owner asks.
+
+Never switch a mount's branch, never merge, never write a worktree no step above names.
+
 ## Before committing — the eight steps
 
 Do all of them as part of the change, not as a follow-up. **Each step's
