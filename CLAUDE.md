@@ -59,13 +59,13 @@ stays in adminSys. The owner's front page, with the command table and the instal
 
 | Where | What | Branch | Written by |
 |---|---|---|---|
-| `.` | the light root, protoTw | `HT-BETA` | `pixi run cgitsync commit` |
-| `adminSys`, `sshKeyGen`, `atCGS`, `ComplexGitSync`, `HydrologicalTwinAlphaSeries`, `HydrologicalTwinBetaSeries` | **members**: other OSps' product repositories, read-only for cgitsync | their own `HT-BETA` | `pixi run xos members`, only (git, `HT-BETA` only, never a branch switch) |
+| `.` | the light root, protoTw | `HT-BETA` | `pixi run xos commit MetaDevSpace` (calls `cgitsync commit`) |
+| `adminSys`, `sshKeyGen`, `atCGS`, `ComplexGitSync`, `cawaqs`, `HydrologicalTwinAlphaSeries`, `HydrologicalTwinBetaSeries` | **members**: other OSps' product repositories, read-only for cgitsync | their own `HT-BETA` | `pixi run xos commit <OSp>`, and `xos members` for pull and push (git, `HT-BETA` only, never a branch switch) |
 | `cawaqsviz`, `ht-synthcase-1` | members with no `HT-BETA` yet | their own line | nobody: their tickets are hosted in `.dev` |
-| `.agent/.local/{.dev,.localSpec,.claude}`, `.omniscience` | MetaDevSpace's own planning and rules | `MetaDevSpace_HT-BETA` | `pixi run cgitsync commit --private` |
+| `.agent/.local/{.dev,.localSpec,.claude}`, `.omniscience` | MetaDevSpace's own planning and rules | `MetaDevSpace_HT-BETA` | `pixi run xos commit MetaDevSpace` (calls `cgitsync commit --all`) |
 | `.cgitsync/.memory` | MetaDevSpace's memory and self-history | `ComplexGitSync_MetaDevSpace_HT-BETA` | `cgitsync` itself |
 | `.agent/.distant/*` | the shared patterns, **read-only** | `main` | nobody here |
-| `.xos/<repo>/<OSp>/` | worktrees of another OSp's planning, `<project>_HT-BETA` | that branch | only what an owner command names |
+| `.xos/<repo>/<OSp>/` | worktrees of another OSp's planning, `<project>_HT-BETA` | that branch | only what an owner command names, by `pixi run xos commit <OSp>` |
 
 **`.agent/`** is a plain directory, never a repository.
 [AgenticManifest.md](../.localSpec/AgenticManifest.md) is the one list of its mounts, spec files and
@@ -328,7 +328,8 @@ own files, a member, another OSp's planning); the shape and the reason are
    ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §4.5). A message holds **no quote
    character**: no apostrophe, no double quote, no backtick and no `$`, because the owner commits it
    from a shell ([AgentConduct.md](../../.distant/dev-sync/AgentConduct.md) §2). Check it before
-   delivering it.
+   delivering it. `pixi run xos commit <OSp> -m "..."` checks the message and the integrity before it
+   writes; the memory stays `cgitsync`'s own.
 
 The plans are in [DevTickets/](../.dev/DevTickets/README.md). The data contract and the attribution
 rules (an agent is never credited on a commit, in any repository) are filled in in
@@ -341,11 +342,11 @@ are in [MetaDevSpace.md](../.localSpec/MetaDevSpace.md) §1–§2. In one line e
 
 - **Never switch a branch, never merge**: no mount and no member leaves the branch the table above
   gives it.
-- A member is written only by `pixi run xos members` and committed only on the owner's word.
+- A member is written only by `pixi run xos` (`commit <OSp>`, `members pull` and `push`) and committed only on the owner's word; `xos commit` checks the message and tree integrity first, and `--push` is the owner's word.
 - A member's version bump, CHANGELOG release entry and release tag are made in its own OSp
   ([MetaDevSpace.md](../.localSpec/MetaDevSpace.md) §5).
 - Another OSp's planning is written only through an `.xos/` worktree, and only for what an owner
-  command names. `pixi run xos status` lists every worktree. A session ends with no uncommitted
+  command names. `pixi run xos status` lists every worktree and ends with whether everything is committed and pushed. A session ends with no uncommitted
   worktree it did not report.
 
 ## Document conventions
