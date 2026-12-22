@@ -60,8 +60,8 @@ stays in adminSys. The owner's front page, with the command table and the instal
 | Where | What | Branch | Written by |
 |---|---|---|---|
 | `.` | the light root, protoTw | `HT-BETA` | `pixi run xos commit MetaDevSpace` (calls `cgitsync commit`) |
-| `adminSys`, `sshKeyGen`, `atCGS`, `ComplexGitSync`, `cawaqs`, `HydrologicalTwinAlphaSeries`, `HydrologicalTwinBetaSeries` | **members**: other OSps' product repositories, read-only for cgitsync | their own `HT-BETA` | `pixi run xos commit <OSp>`, and `xos members` for pull and push (git, `HT-BETA` only, never a branch switch) |
-| `cawaqsviz`, `ht-synthcase-1` | members with no `HT-BETA` yet | their own line | nobody: their tickets are hosted in `.dev` |
+| `adminSys`, `sshKeyGen`, `atCGS`, `ComplexGitSync`, `cawaqs`, `HydrologicalTwinAlphaSeries`, `HydrologicalTwinBetaSeries`, `ht-synthcase-1` | **members**: other OSps' product repositories, read-only for cgitsync | their own `HT-BETA` | `pixi run xos commit <OSp>`, and `xos members` for pull and push (git, `HT-BETA` only, never a branch switch) |
+| `cawaqsviz` | a member with no `HT-BETA` yet | its own line | nobody: its tickets are hosted in `.dev`, as ht-synthcase-1's still are |
 | `.agent/.local/{.dev,.localSpec,.claude}`, `.omniscience` | MetaDevSpace's own planning and rules | `MetaDevSpace_HT-BETA` | `pixi run xos commit MetaDevSpace` (calls `cgitsync commit --all`) |
 | `.cgitsync/.memory` | MetaDevSpace's memory and self-history | `ComplexGitSync_MetaDevSpace_HT-BETA` | `cgitsync` itself |
 | `.agent/.distant/*` | the shared patterns, **read-only** | `main` | nobody here |
