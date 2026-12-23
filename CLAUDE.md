@@ -61,11 +61,11 @@ overview: [README.md](../../../README.md).
 ## Layout — the developer install and the two levels
 
 - **`.config/htbs-dev-beta.cgs`** is the developer install on `HT-BETA`: the
-  project, HTAS and CaWaQS read-only, ComplexGitSync as a read-only tool, the
-  `.omniscience` ledger, `.memory` at `.cgitsync`, and every agentic mount.
-  Its header lists the install commands; the checklist is in
-  [htbs-dev.md](../.dev/htbs-dev.md). `.config/htbs.cgs` is the product tree,
-  without the agentic mounts.
+  project, the `.omniscience` ledger, `.memory` at `.cgitsync`, and every
+  agentic mount; HTAS and ComplexGitSync come from Pixi, and CaWaQS is not
+  in the tree on `HT-BETA`. The install commands and the checklist are in
+  [htbs-dev.md](../.dev/htbs-dev.md). `.config/htbs.cgs` is the product tree:
+  the root alone.
 - `src/HydrologicalTwinBetaSeries/` source; `tests/unit/`.
 - **`.agent/`** is a plain directory, never a repository.
   [AgenticManifest.md](../.localSpec/AgenticManifest.md) is the one list of
@@ -80,9 +80,9 @@ overview: [README.md](../../../README.md).
 | | `.localSpec` | [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) (what HTBS is made of), [AGENT.md](../.localSpec/AGENT.md) (roles), [audit.md](../.localSpec/audit.md), [digest.md](../.localSpec/digest.md) |
 | | `.dev` | [README.md](../.dev/README.md): the checklist ([htbs-dev.md](../.dev/htbs-dev.md)), [Versioning.md](../.dev/Versioning.md), and [DevTickets/](../.dev/DevTickets/README.md) — **private**; the public repository holds no tickets |
 
-`cawaqs/` (with its libraries) is another project's, mounted read-only, and
-HTAS and ComplexGitSync are Pixi packages under `.pixi/`: never edit them
-from this tree. A change one of
+HTAS and ComplexGitSync are Pixi packages under `.pixi/`, another
+project's, as is `cawaqs/` wherever it is mounted: never edit them from
+this tree. A change one of
 them needs is a ticket in `DevTickets/dependencies/<project>/`.
 
 ## When the owner says `implement <ticket>`
