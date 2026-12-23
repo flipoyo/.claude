@@ -51,7 +51,7 @@ and `TUTOS/`.
 |---|---|---|
 | `.agent/.distant/` — shared, **read-only** | `dev-sync`, `ticket`, `documentation` | DevSpecs, AgentConduct, Versioning, SpecTree, the AGENT template; TICKETLIFECYCLE; DOCSTYLE |
 | `.agent/.local/` — **ours to write**, on `sshKeyGen_HT-BETA` | `.claude` | this file and `AGENT.md` |
-| | `.localSpec` | [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) (architecture, public interface, atCGS contract, S1–S24), [AGENT.md](../.localSpec/AGENT.md), [audit.md](../.localSpec/audit.md), [digest.md](../.localSpec/digest.md) |
+| | `.localSpec` | [AdditionalSpecs.md](../.localSpec/AdditionalSpecs.md) (architecture, public interface, atCGS contract, S1–S25), [AGENT.md](../.localSpec/AGENT.md), [audit.md](../.localSpec/audit.md), [digest.md](../.localSpec/digest.md) |
 | | `.dev` | [sshKeyGen-dev.md](../.dev/sshKeyGen-dev.md), [Versioning.md](../.dev/Versioning.md), [DevTickets/](../.dev/DevTickets/README.md): **private**, the public repository holds no tickets |
 
 `CLAUDE.md` and `AGENT.md` at the project root are symbolic links into
@@ -192,7 +192,7 @@ Each step's command is in [sshKeyGen-dev.md](../.dev/sshKeyGen-dev.md).
 ## Security
 
 `genkey` turns a password into key material. Before changing anything under
-`src/sshKeyGen/`, read AdditionalSpecs §4 (S1–S24) and §5 (what may never change, among
+`src/sshKeyGen/`, read AdditionalSpecs §4 (S1–S25) and §5 (what may never change, among
 them the `gk/…/v1` HKDF strings). Claude Code asks once per session
 (`.claude/hooks/security-reminder.py`).
 
